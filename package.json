@@ -1,0 +1,29 @@
+{
+  "name": "emails-by-landing",
+  "version": "1.0.0",
+  "description": "Service for send emails",
+  "main": "index.js",
+  "scripts": {
+    "dev": "set DEBUG=app:*&& nodemon index.js"
+  },
+  "keywords": [
+    "emails",
+    "backend",
+    "node",
+    "javascript"
+  ],
+  "author": "Lorenzo Rojo <lorenzodev2020@gmail.com>",
+  "license": "MIT",
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "debug": "^4.3.4",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "http-errors": "^2.0.0",
+    "nodemailer": "^6.9.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

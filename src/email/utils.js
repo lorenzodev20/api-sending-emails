@@ -1,6 +1,6 @@
 const emailValidate = (email) => {
     // Expresión regular para validar el formato del email
-    var regex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
+    const regex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
 
     // Validar el formato del email
     if (!regex.test(email)) {
@@ -39,6 +39,6 @@ const emailValidate = (email) => {
     };
 }
 
-module.exports.EmailUitls = {
+module.exports.EmailUtils = {
     emailValidate
 }

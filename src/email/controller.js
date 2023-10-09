@@ -3,14 +3,14 @@ const nodemailer = require('nodemailer');
 const { Response } = require('../common/response');
 const createHttpError = require('http-errors');
 const { Config } = require('../config/index');
-const { EmailUitls } = require('./utils');
+const { EmailUtils } = require('./utils');
 
 module.exports.EmailController = {
     sendEmail: async (req, res) => {
         try {
-            const { nombre, correo, mensaje } = req.body;
+            const { name, email, message } = req.body;
 
-            const { rps, msg } = EmailUitls.emailValidate(correo);
+            const { rps, msg } = EmailUtils.emailValidate(email);
 
             if (!rps) {
                 throw new Error(msg)
@@ -27,8 +27,8 @@ module.exports.EmailController = {
             const mailOptions = {
                 from: Config.emailFrom,
                 to: Config.emailTo,
-                subject: `Nuevo mensaje de ${nombre}`,
-                text: `Correo de: ${correo}\n\nMensaje: ${mensaje}`
+                subject: `Nuevo mensaje de ${name}`,
+                text: `Correo de: ${email}\n\nMensaje: ${message}`
             };
 
             transporter.sendMail(mailOptions, (error, info) => {
@@ -41,7 +41,6 @@ module.exports.EmailController = {
                 }
             });
         } catch (error) {
-
             debug(error);
             if (!(error instanceof Error)) {
                 error = new Error(error);

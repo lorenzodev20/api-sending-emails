@@ -8,4 +8,5 @@ module.exports.Config = {
     emailPassword: process.env.EMAIL_PASSWORD,
     emailFrom: process.env.EMAIL_FROM,
     emailTo: process.env.EMAIL_TO,
+    secretKey: process.env.SECRET_KEY,
 }

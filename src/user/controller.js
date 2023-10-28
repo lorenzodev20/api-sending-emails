@@ -54,7 +54,6 @@ module.exports.UserController = {
                 if (err || !result) {
                     return res.status(401).json({error: 'Credenciales inválidas'});
                 }
-                console.log({username: row.username, id: row.id, secretKey})
                 // Generar un token JWT
                 const token = jwt.sign({username: row.username, id: row.id}, secretKey, {expiresIn: '1h'});
 

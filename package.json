@@ -4,6 +4,7 @@
   "description": "Service for send emails",
   "main": "index.js",
   "scripts": {
+    "start": "node index.js",
     "dev": "set DEBUG=app:*&& nodemon index.js",
     "generate-key": "node key.js"
   },

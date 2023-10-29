@@ -3,61 +3,71 @@ const sqlite3 = require('sqlite3');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const createHttpError = require('http-errors');
-const {Config} = require('../config/index');
+const { Config } = require('../config/index');
+const { Response } = require('../common/response');
 
-const db = new sqlite3.Database('database.sqlite');
+//const db = new sqlite3.Database('database.sqlite');
+const db = require('../config/database');
 const secretKey = Config.secretKey;
 
 module.exports.UserController = {
     registerUser: async (req, res) => {
-        const {username, password} = req.body;
+        const { username, password } = req.body;
         // Verificar si el usuario ya existe
-        db.get('SELECT * FROM users WHERE username = ?', [username], (err, row) => {
+        db.query('SELECT * FROM users WHERE username = $1', [username], (err, row) => {
             if (err) {
-                return res.status(500).json({error: 'Error en la base de datos'});
+                debug('Error en la base de datos:', err);
+                return Response.error(res, new createHttpError(500,'Error en la base de datos'))
             }
 
-            if (row) {
-                return res.status(400).json({error: 'El usuario ya existe'});
+            if (row.rowCount>0) {
+                debug('El usuario ya existe:', err);
+                return Response.error(res, new createHttpError(409,'El usuario ya existe'))
             }
 
             // Hashear la contraseña y guardar el usuario en la base de datos
             bcrypt.hash(password, 10, (err, hash) => {
                 if (err) {
-                    return res.status(500).json({error: 'Error al hashear la contraseña'});
+                    debug('Error al hashear la contraseña:', err);
+                    return Response.error(res, new createHttpError(500,'Error al hashear la contraseña'))
                 }
 
-                db.run('INSERT INTO users (username, password) VALUES (?, ?)', [username, hash], (err) => {
+                db.query('INSERT INTO users (username, password) VALUES ($1, $2)', [username, hash], (err) => {
                     if (err) {
-                        return res.status(500).json({error: 'Error al registrar el usuario'});
+                        debug('Error al registrar el usuario:', err);
+                        return Response.error(res, new createHttpError(500,'Error al registrar el usuario'))
                     }
 
-                    res.json({message: 'Usuario registrado con éxito'});
+                    debug('Usuario registrado con éxito');
+                    Response.success(res,201,`Usuario registrado con éxito`);
                 });
             });
         });
     },
     loginUser: async (req, res) => {
-        const {username, password} = req.body;
+        const { username, password } = req.body;
         // Buscar el usuario en la base de datos
-        db.get('SELECT * FROM users WHERE username = ?', [username], (err, row) => {
+        db.query('SELECT * FROM users WHERE username = $1', [username], (err, row) => {
             if (err) {
-                return res.status(500).json({error: 'Error en la base de datos'});
+                debug('Error en la base de datos:', err);
+                return Response.error(res, new createHttpError(500,'Error en la base de datos'))
             }
 
-            if (!row) {
-                return res.status(401).json({error: 'Credenciales inválidas'});
+            if (row.rowCount === 0) {
+                debug('Credenciales inválidas - Usuario no existe', err);
+                return Response.error(res, new createHttpError(409,'Credenciales inválidas'))
             }
 
             // Verificar la contraseña
-            bcrypt.compare(password, row.password, (err, result) => {
+            bcrypt.compare(password, row.rows[0].password, (err, result) => {
                 if (err || !result) {
-                    return res.status(401).json({error: 'Credenciales inválidas'});
+                    debug('Credenciales inválidas - Contraseña Invalida', err);
+                    return Response.error(res, new createHttpError(409,'Credenciales inválidas'))
                 }
                 // Generar un token JWT
-                const token = jwt.sign({username: row.username, id: row.id}, secretKey, {expiresIn: '1h'});
+                const token = jwt.sign({ username: row.rows[0].username, id: row.rows[0].id }, secretKey, { expiresIn: '1h' });
 
-                res.json({token});
+                res.json({ token });
             });
         });
     }

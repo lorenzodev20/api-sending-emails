@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "set DEBUG=app:*&& nodemon index.js",
+    "dev": "set DEBUG=app:*&& nodemon src/index.js",
     "generate-key": "node key.js"
   },
   "keywords": [
@@ -27,6 +27,7 @@
     "http-errors": "^2.0.0",
     "jsonwebtoken": "^9.0.2",
     "nodemailer": "^6.9.5",
+    "pg": "^8.11.3",
     "sqlite3": "^5.1.6"
   },
   "devDependencies": {
